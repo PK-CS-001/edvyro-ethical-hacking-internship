@@ -1,51 +1,48 @@
 # Executive Summary
 
-## 1. Assessment Overview
+## Assessment Overview
 
-A beginner-level web security assessment was conducted against a locally hosted OWASP Juice Shop application as part of the EdVyro Ethical Hacking internship.
+A security assessment was conducted against a locally hosted OWASP Juice Shop application as part of the EdVyro Ethical Hacking internship.
 
-The objective was to review selected web security areas, document evidence, identify potential security concerns and recommend improvements.
+The assessment focused on authentication and access-control interface inspection, input-handling interfaces, HTTP security headers, and CORS response behaviour.
 
-## 2. Scope
+## Scope and Environment
 
-The assessment covered:
+- **Target:** `http://127.0.0.1:3000`
+- **Application:** OWASP Juice Shop
+- **Environment:** Local Docker container
+- **Testing approach:** Manual inspection and low-impact HTTP requests
 
-- Authentication interfaces
-- Anonymous basket access
-- Visible input controls
-- HTTP security headers on the homepage and product search endpoint
+All testing was restricted to the authorized local lab.
 
-The target was restricted to the local application at `http://127.0.0.1:3000`.
+## Key Observations
 
-## 3. Key Observations
+Three informational configuration observations were recorded:
 
-The assessment identified the following:
+1. A Content Security Policy header was not observed in the inspected responses.
+2. An HTTP Strict Transport Security header was not observed.
+3. Wildcard CORS access was observed on the tested endpoints.
 
-- Login and registration interfaces were accessible.
-- The anonymous basket page loaded without authentication.
-- Customer Feedback exposed several user input controls.
-- The inspected HTTP responses included wildcard CORS configuration.
-- Content-Security-Policy and Strict-Transport-Security were not observed in the inspected responses.
+Additional CORS checks confirmed that the product-search endpoint returned a successful response to a request containing an external Origin header. The response contained public product catalogue data. No access to private user information was established.
 
-These observations do not independently establish exploitable vulnerabilities.
+## Security Assessment Outcome
 
-## 4. Risk Assessment
+No confirmed exploitable vulnerabilities were established during the assessment.
 
-No confirmed exploitable vulnerability was established during the limited assessment.
+The observations were documented without assigning unsupported vulnerability severity ratings.
 
-The missing security headers and wildcard CORS configuration are recorded as potential configuration concerns requiring further validation.
+## Recommendations
 
-No unsupported critical or high-severity ratings have been assigned.
+- Review and configure an appropriate Content Security Policy.
+- Evaluate HSTS for an HTTPS production deployment.
+- Review CORS requirements and restrict permitted origins where appropriate.
 
-## 5. Recommendations
+## Remediation and Retest Status
 
-1. Review and configure an appropriate Content-Security-Policy.
-2. Review CORS configuration and restrict origins where appropriate.
-3. Maintain appropriate browser security headers.
-4. Perform additional controlled validation before assigning vulnerability severity.
+The recommendations were documented but not applied to the application.
 
-## 6. Conclusion
+Baseline verification checks were completed and recorded in the evidence directory. Post-remediation retesting remains pending.
 
-The assessment provided a basic review of selected web security controls within an authorized local training environment.
+## Conclusion
 
-The report records the evidence collected, identifies areas for improvement and distinguishes observed configuration details from confirmed vulnerabilities.
+The assessment produced a documented record of the application's observed security-header and CORS behaviour. The report distinguishes verified observations from unconfirmed security concerns and records remediation status accurately.
