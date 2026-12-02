@@ -1,45 +1,49 @@
-# Penetration Test Report and Retest
+# Task 5 — Penetration Test Report and Retest
 
-**Track:** Ethical Hacking  
-**Task:** 5 — Penetration Test Report and Retest  
-**Target:** OWASP Juice Shop  
-**Environment:** Windows 11, Docker Desktop  
-**Target URL:** `http://127.0.0.1:3000`  
-**Assessment period:** 1–3 December 2026
+## Overview
 
-## Objective
+This task documents a security assessment of a locally hosted OWASP Juice Shop instance. It includes the assessment scope, methodology, findings, remediation recommendations, verification results, and retest status.
 
-Prepare a security assessment report for the authorized local OWASP Juice Shop environment, document supported findings, recommend remediation and record retest results.
+The report distinguishes observed configuration behaviour from confirmed vulnerabilities.
 
 ## Scope
 
-The assessment was restricted to the locally hosted Juice Shop application.
-
-The work builds on the observations collected during Task 4:
-
-- Authentication interface inspection
-- Anonymous basket access observation
-- Input-handling interface inspection
-- HTTP security-header inspection
-
-No public systems or third-party accounts were tested.
+- **Application:** OWASP Juice Shop
+- **Target:** `http://127.0.0.1:3000`
+- **Environment:** Local Docker container
+- **Authorization:** Testing restricted to the locally hosted educational lab.
 
 ## Report Contents
 
 | File | Description |
 |---|---|
-| `executive-summary.md` | Assessment overview and conclusion |
-| `methodology.md` | Scope and testing approach |
-| `findings.md` | Findings, risk ratings and evidence |
-| `remediation.md` | Recommended security improvements |
-| `retest.md` | Verification status and remaining limitations |
+| `executive-summary.md` | Assessment overview and conclusions |
+| `methodology.md` | Scope, tools, and testing approach |
+| `findings.md` | Observations, evidence, and recommendations |
+| `remediation.md` | Proposed configuration improvements |
+| `retest.md` | Verification results and remediation status |
 
-## Assessment Conclusion
+## Evidence
 
-The previous assessment identified security configuration observations but did not establish a confirmed exploitable vulnerability.
+The `evidence/` directory contains terminal screenshots documenting:
 
-This report distinguishes confirmed findings from potential concerns. Remediation recommendations and retest results are documented without claiming unverified fixes.
+- Baseline HTTP security headers
+- Product-search response headers
+- CORS preflight response
+- CORS GET response
+
+## Assessment Outcome
+
+Three informational HTTP-header observations were documented:
+
+1. Content Security Policy was not observed.
+2. HTTP Strict Transport Security was not observed.
+3. Wildcard CORS configuration was observed and further examined.
+
+No confirmed exploitable vulnerability was established.
+
+Remediation recommendations were documented but not applied. Post-remediation retesting remains pending.
 
 ## Authorization Statement
 
-I confirm that the target was an intentionally vulnerable OWASP Juice Shop instance running locally under my control. All assessment activities were restricted to this authorized training environment.
+All testing was restricted to the locally hosted OWASP Juice Shop instance operated for authorized educational purposes. No third-party systems or accounts were tested.
