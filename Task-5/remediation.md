@@ -1,58 +1,83 @@
-# Remediation Recommendations
+# Technical Methodology
 
-## Overview
+## 1. Assessment Environment
 
-The assessment did not confirm any exploitable vulnerabilities. The following recommendations address the informational HTTP-header observations recorded in the findings register.
+- **Application:** OWASP Juice Shop
+- **Target:** `http://127.0.0.1:3000`
+- **Operating system:** Windows 11
+- **Container platform:** Docker Desktop
+- **Container name:** `juice-shop`
 
-No changes were made to the Juice Shop application or its server configuration during this assessment.
+Testing was restricted to the locally hosted application.
 
-## 1. Content Security Policy
+## 2. Assessment Scope
 
-**Related observation:** Content Security Policy Not Observed
+The assessment covered:
 
-**Recommendation:**
+- Authentication interface inspection
+- Anonymous access and access-control observations
+- Input interface inspection
+- HTTP security-header review
+- Cross-Origin Resource Sharing (CORS) response behaviour
 
-- Review the application's required scripts, styles, images, and other resources.
-- Define a Content Security Policy that permits only the resources the application needs.
-- Test the policy in a controlled environment before enforcing it.
-- Monitor browser console reports for blocked resources and adjust the policy carefully.
+## 3. Testing Activities
 
-**Expected outcome:** Additional browser-side restrictions on where application resources can be loaded from and executed.
+### 3.1 Interface Inspection
 
-## 2. HTTP Strict Transport Security
+The login and registration interfaces were inspected while logged out. The anonymous basket interface and customer feedback, search, and chatbot interfaces were also reviewed.
 
-**Related observation:** HTTP Strict Transport Security Not Observed
+No authentication bypass, unauthorized access to another user's information, or input-handling vulnerability was established.
 
-**Recommendation:**
+### 3.2 HTTP Security Headers
 
-- Confirm that the production application is served entirely over HTTPS.
-- Configure HSTS at the HTTPS server or reverse-proxy layer where appropriate.
-- Select policy settings according to the deployment requirements.
-- Do not enable HSTS for the HTTP-only local assessment environment.
+The following endpoints were inspected using `curl.exe -I`:
 
-**Expected outcome:** Browsers can be instructed to use secure connections for future visits to the HTTPS deployment.
+- `/`
+- `/rest/products/search?q=test`
 
-## 3. Cross-Origin Resource Sharing
+Both returned HTTP 200 OK.
 
-**Related observation:** Wildcard CORS Header
+The responses included `X-Content-Type-Options: nosniff` and `X-Frame-Options: SAMEORIGIN`. A Content Security Policy and Strict Transport Security header were not observed.
 
-**Recommendation:**
+### 3.3 CORS Preflight Inspection
 
-- Identify which application resources genuinely require cross-origin access.
-- Replace unrestricted wildcard access with an explicit allowlist where appropriate.
-- Review credential-related CORS settings separately.
-- Verify that the resulting policy supports legitimate application functionality.
+A preflight request was sent to the product-search endpoint using:
 
-**Expected outcome:** Cross-origin access is limited to the origins required by the application.
+- Origin: `http://example.test`
+- Requested method: `GET`
+- Requested header: `Content-Type`
 
-## Remediation Status
+The server returned HTTP 204 No Content and advertised wildcard origin access, allowed methods, and the requested header.
 
-| Observation | Action taken | Status |
-|---|---|---|
-| CSP header not observed | Configuration recommendation documented | Proposed |
-| HSTS header not observed | HTTPS deployment recommendation documented | Proposed |
-| Wildcard CORS header | Origin-restriction recommendation documented | Proposed |
+### 3.4 CORS GET Inspection
 
-## Conclusion
+A GET request was sent to the product-search endpoint with the origin `http://example.test`.
 
-These are proposed improvements, not completed fixes. The assessment environment was left unchanged. A separate controlled configuration and verification exercise would be required before any item could be marked as remediated.
+The server returned HTTP 200 OK and public product catalogue data. The response included `Access-Control-Allow-Origin: *`. An `Access-Control-Allow-Credentials` header was not observed.
+
+This establishes permissive cross-origin response headers for the tested public endpoint. It does not establish access to private user data or an exploitable vulnerability.
+
+## 4. Evidence Collection
+
+Terminal output was captured for the following checks:
+
+1. Homepage security-header baseline.
+2. Product-search security-header response.
+3. CORS preflight response.
+4. CORS GET response.
+
+Evidence files are stored in the `evidence/` directory.
+
+## 5. Limitations
+
+- No credential guessing or authentication bypass attempts.
+- No access to other users' private information.
+- No destructive or denial-of-service testing.
+- No automated vulnerability scanning.
+- No payload-based input validation testing.
+- No source-code review.
+- No remediation changes applied to the application.
+
+## 6. Assessment Approach
+
+Testing used manual inspection and low-impact HTTP requests against the authorized local lab. Observations were recorded separately from confirmed vulnerabilities, and no unverified security impact was presented as established fact.
