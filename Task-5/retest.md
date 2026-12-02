@@ -1,39 +1,53 @@
 # Remediation and Retest Appendix
 
-## Retest Overview
+## 1. Retest Overview
 
-The assessment identified three informational HTTP-header observations. Remediation recommendations were documented, but no configuration changes were applied to the local OWASP Juice Shop instance.
+The assessment identified three informational HTTP-header observations. Additional verification checks were performed against the local OWASP Juice Shop instance.
 
-A retest of the proposed fixes could therefore not be completed.
+No remediation changes were applied to the application. Therefore, the checks below establish the current behaviour, not successful remediation.
 
-## Retest Results
+## 2. Verification Results
 
-| Observation | Retest performed | Result |
+| Check | Expected observation | Actual result | Status |
+|---|---|---|---|
+| Homepage headers | Review security headers | CSP and HSTS not observed | Recorded |
+| Product-search headers | Review endpoint headers | CSP and HSTS not observed | Recorded |
+| CORS preflight | Inspect cross-origin policy | HTTP 204; wildcard origin advertised | Recorded |
+| CORS GET | Inspect actual response | HTTP 200; wildcard origin and public catalogue data returned | Recorded |
+
+## 3. Evidence
+
+The following terminal screenshots document the verification:
+
+- `01-security-headers-baseline.png`
+- `02-product-search-headers.png`
+- `03-cors-preflight-response.png`
+- `04-cors-get-response.png`
+
+All evidence was collected from the authorized local target.
+
+## 4. Remediation Recommendations
+
+The following actions remain proposed:
+
+1. Configure an appropriate Content Security Policy after reviewing application resource requirements.
+2. Evaluate HSTS for an HTTPS production deployment.
+3. Review CORS requirements and restrict permitted origins where appropriate.
+
+No server or application configuration was changed during this assessment.
+
+## 5. Retest Status
+
+| Observation | Remediation applied | Retest after remediation |
 |---|---|---|
-| CSP header not observed | No post-remediation test | Not retested |
-| HSTS header not observed | No post-remediation test | Not retested |
-| Wildcard CORS header | No post-remediation test | Not retested |
+| CSP not observed | No | Pending |
+| HSTS not observed | No | Pending |
+| Wildcard CORS | No | Pending |
 
-## Verification Requirements
+**Overall status:** Baseline verification completed. Remediation proposed but not applied. Post-remediation retesting remains pending.
 
-The following checks should be completed after the proposed changes are implemented in an appropriate test environment:
+## 6. Authorization Statement
 
-1. Inspect the HTTP response and confirm that the intended Content Security Policy is present.
-2. Verify HSTS on the HTTPS deployment.
-3. Inspect CORS response headers and confirm that only approved origins are permitted.
-4. Confirm that legitimate application functionality continues to work.
+Testing was restricted to the locally hosted OWASP Juice Shop instance at `http://127.0.0.1:3000`, operated for authorized educational purposes.
 
-## Closure Status
-
-- **Confirmed exploitable vulnerabilities:** None established during the assessment.
-- **Remediation:** Proposed, not applied.
-- **Retest:** Not performed.
-- **Overall status:** Assessment documented; remediation verification pending.
-
-## Responsible Disclosure and Authorization Statement
-
-This report covers only the locally hosted OWASP Juice Shop instance at `http://127.0.0.1:3000`, operated for authorized educational testing.
-
-No third-party systems or accounts were tested. No destructive testing or unauthorized access to other users' information was performed.
-
-The report contains assessment observations and recommendations based on the evidence collected. It does not claim that proposed remediations have been implemented or verified.
+No third-party systems or accounts were tested. No destructive testing or unauthorized access to private user information was performed.
