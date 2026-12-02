@@ -9,64 +9,83 @@
 | Operating System | Windows 11 |
 | Container Platform | Docker Desktop |
 | Container Name | `juice-shop` |
-| Assessment Type | Manual web security review |
+| Assessment Type | Manual Web Security Review |
 
-## 2. Scope
+Testing was restricted to the locally hosted application.
 
-The assessment was limited to the locally hosted OWASP Juice Shop instance.
+## 2. Assessment Scope
 
-The following areas were reviewed:
+The assessment covered:
 
-- Authentication
-- Access control
-- Input handling
-- HTTP security headers
+- Authentication interface inspection
+- Anonymous access and access-control observations
+- Input interface inspection
+- HTTP security-header review
+- Cross-Origin Resource Sharing (CORS) response behaviour
 
-## 3. Methodology
+## 3. Testing Activities
 
-### Authentication Review
+### 3.1 Interface Inspection
 
-The login and registration interfaces were inspected while logged out. No credentials were submitted and no authentication bypass attempts were made.
+The login and registration interfaces were inspected while logged out. The anonymous basket interface and customer feedback, search, and chatbot interfaces were also reviewed.
 
-### Access-Control Review
+No authentication bypass, unauthorized access to another user's information, or input-handling vulnerability was established.
 
-The anonymous basket page was opened without authentication. Its accessibility was recorded as an observation, not automatically classified as a vulnerability.
+### 3.2 HTTP Security Headers
 
-### Input-Handling Review
+The following endpoints were inspected using `curl.exe -I`:
 
-The Customer Feedback interface was inspected to identify visible input controls. No form submissions or payload-based tests were performed.
+- `/`
+- `/rest/products/search?q=test`
 
-### Security-Header Review
+Both returned HTTP 200 OK.
 
-HTTP response headers were collected using PowerShell:
+The responses included `X-Content-Type-Options: nosniff` and `X-Frame-Options: SAMEORIGIN`. A Content Security Policy and Strict Transport Security header were not observed.
 
-```powershell
-curl.exe -I http://127.0.0.1:3000/
-```
+### 3.3 CORS Preflight Inspection
 
-```powershell
-curl.exe -I "http://127.0.0.1:3000/rest/products/search?q=test"
-```
+A preflight request was sent to the product-search endpoint using:
 
-The responses were inspected for browser security headers and CORS configuration.
+- Origin: `http://example.test`
+- Requested method: `GET`
+- Requested header: `Content-Type`
 
-## 4. Evidence Handling
+The server returned HTTP 204 No Content and advertised wildcard origin access, allowed methods, and the requested header.
 
-Screenshots and command outputs from Task 4 were used as supporting evidence.
+### 3.4 CORS GET Inspection
 
-Only information from the authorized local environment was included. No personal data, credentials or reusable third-party attack targets were collected.
+A GET request was sent to the product-search endpoint with the origin `http://example.test`.
+
+The server returned HTTP 200 OK and public product catalogue data. The response included `Access-Control-Allow-Origin: *`. An `Access-Control-Allow-Credentials` header was not observed.
+
+This establishes permissive cross-origin response headers for the tested public endpoint. It does not establish access to private user data or an exploitable vulnerability.
+
+## 4. Evidence Collection
+
+Terminal output was captured for the following checks:
+
+1. Homepage security-header baseline.
+2. Product-search security-header response.
+3. CORS preflight response.
+4. CORS GET response.
+
+Evidence files are stored in the `evidence/` directory:
+
+- `01-security-headers-baseline.png`
+- `02-product-search-headers.png`
+- `03-cors-preflight-response.png`
+- `04-cors-get-response.png`
 
 ## 5. Limitations
 
-The assessment did not include:
-
-- Credential guessing or authentication bypass
-- Access to other users' data
-- Destructive testing
-- Automated vulnerability scanning
-- Payload-based input validation testing
-- Source-code review
+- No credential guessing or authentication bypass attempts.
+- No access to other users' private information.
+- No destructive or denial-of-service testing.
+- No automated vulnerability scanning.
+- No payload-based input validation testing.
+- No source-code review.
+- No remediation changes applied to the application.
 
 ## 6. Assessment Approach
 
-Only directly observed behaviour was documented. Potential concerns were separated from confirmed findings, and no vulnerability severity was assigned without sufficient supporting evidence.
+Testing used manual inspection and low-impact HTTP requests against the authorized local lab. Observations were recorded separately from confirmed vulnerabilities, and no unverified security impact was presented as established fact.
