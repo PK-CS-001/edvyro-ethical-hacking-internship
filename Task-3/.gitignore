@@ -1,0 +1,18 @@
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# Operating system files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Temporary exports
+*.zip
+*.pdf
+*.docx
